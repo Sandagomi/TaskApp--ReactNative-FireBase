@@ -1,50 +1,107 @@
-# Welcome to your Expo app 👋
+# Task Momentum – React Native + Firebase
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Task Momentum is a React Native (Expo) mobile app that helps users log daily tasks and stay motivated by tracking progress across daily, weekly, and monthly windows. Firebase Authentication secures access, while Cloud Firestore stores user tasks and completion history.
 
-## Get started
+## Features
 
-1. Install dependencies
+- Email/password authentication with password reset
+- Task capture with title, optional description, and due date
+- Daily dashboard with filters for open/completed tasks
+- Motivational progress cards showing completion rate + streaks for daily/weekly/monthly windows
+- Floating action button + modal for quick task entry
+- Real-time sync powered by Firestore listeners
+
+## Prerequisites
+
+1. **Create a Firebase project:**
+   - Go to [Firebase Console](https://console.firebase.google.com/)
+   - Create a new project (or use an existing one)
+   - Enable **Authentication** → Sign-in method → Email/Password
+   - Enable **Cloud Firestore Database** → Create database → Start in production mode
+   - **Important:** Deploy Firestore security rules (see "Setting up Firestore Security Rules" below)
+
+2. **Get your Firebase configuration:**
+   - In Firebase Console, go to Project Settings (gear icon)
+   - Scroll to "Your apps" section
+   - Click the web icon (`</>`) to add a web app
+   - Copy the configuration values from `firebaseConfig`
+
+3. **Configure environment variables:**
+   - A `.env` file has been created in the project root with placeholder values
+   - Open `.env` and replace the placeholder values with your actual Firebase credentials:
+     ```bash
+     EXPO_PUBLIC_FIREBASE_API_KEY=AIzaSy...your-actual-key
+     EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN=your-project.firebaseapp.com
+     EXPO_PUBLIC_FIREBASE_PROJECT_ID=your-project-id
+     EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET=your-project.appspot.com
+     EXPO_PUBLIC_FIREBASE_MESSAGING_SENDER_ID=123456789
+     EXPO_PUBLIC_FIREBASE_APP_ID=1:123456789:web:abcdef
+     EXPO_PUBLIC_FIREBASE_MEASUREMENT_ID=G-XXXXXXXXXX
+     ```
+   - **Important:** After updating `.env`, restart the Expo server (stop and run `npx expo start` again)
+
+## Local development
 
    ```bash
    npm install
-   ```
-
-2. Start the app
-
-   ```bash
    npx expo start
    ```
 
-In the output, you'll find options to open the app in a
+You can launch the app via iOS Simulator, Android Emulator, or Expo Go. When offline, Expo may log "Skipping Expo Go version validation" — it is safe to ignore.
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+## Setting up Firestore Security Rules
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+The app requires Firestore security rules to allow authenticated users to access their own tasks. A `firestore.rules` file is included in the project root.
 
-## Get a fresh project
+### Option 1: Using Firebase CLI (Recommended)
 
-When you're ready, run:
+1. **Install Firebase CLI** (if not already installed):
+   ```bash
+   npm install -g firebase-tools
+   ```
 
-```bash
-npm run reset-project
-```
+2. **Login to Firebase**:
+   ```bash
+   firebase login
+   ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+3. **Initialize Firebase in your project**:
+   ```bash
+   cd task-tracker-app
+   firebase init firestore
+   ```
+   - Select your Firebase project
+   - When asked about `firestore.rules`, choose **"No"** (we already have the file)
+   - When asked about `firestore.indexes.json`, choose **"No"**
 
-## Learn more
+4. **Deploy the rules**:
+   ```bash
+   firebase deploy --only firestore:rules
+   ```
 
-To learn more about developing your project with Expo, look at the following resources:
+### Option 2: Using Firebase Console (Manual)
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+1. Go to [Firebase Console](https://console.firebase.google.com/)
+2. Select your project
+3. Navigate to **Firestore Database** → **Rules** tab
+4. Copy the contents of `firestore.rules` from this project
+5. Paste into the rules editor
+6. Click **Publish**
 
-## Join the community
+The rules allow authenticated users to:
+- Read and write their own user profile (`/users/{userId}`)
+- Create, read, update, and delete their own tasks (`/users/{userId}/tasks/{taskId}`)
+- Access their own summaries (`/users/{userId}/summaries/{summaryId}`)
 
-Join our community of developers creating universal apps.
+## Project structure
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+- `app/` – Expo Router entry points (auth gate + dashboard live in `index.tsx`)
+- `src/context` – Auth and task providers that talk to Firebase
+- `src/hooks` – Derived progress calculations
+- `components/` – Reusable UI pieces such as task cards, modal, and progress summaries
+
+## Next steps
+
+- Add push notifications with Expo Notifications for daily reminders
+- Implement server-side summaries via Cloud Functions
+- Ship production builds using EAS Build
